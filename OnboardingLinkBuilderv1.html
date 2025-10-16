@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Onboarding Link Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .input-focus-ring {
+            transition: box-shadow 0.2s ease-in-out;
+        }
+        .input-focus-ring:focus {
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.5);
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-lg mx-auto p-6 md:p-8 bg-white rounded-2xl shadow-lg">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">Partner Onboarding Link Generator</h1>
+            <p class="mt-2 text-slate-600">Fill in the details below to create a custom onboarding URL.</p>
+        </div>
+
+        <div class="mt-8 space-y-6">
+            <div>
+                <label for="location" class="block text-sm font-medium text-slate-700 mb-1">Location</label>
+                <select id="location" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg input-focus-ring">
+                    <option value="us">US</option>
+                    <option value="us2">US2</option>
+                    <option value="uk">UK</option>
+                    <option value="eu">EU</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="companyTag" class="block text-sm font-medium text-slate-700 mb-1">Company Tag</label>
+                <input type="text" id="companyTag" placeholder="e.g., acmecorp" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg input-focus-ring">
+            </div>
+
+            <div>
+                <label for="fullCompanyName" class="block text-sm font-medium text-slate-700 mb-1">Full Company Name</label>
+                <input type="text" id="fullCompanyName" placeholder="e.g., Acme Corporation Inc." class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg input-focus-ring">
+            </div>
+
+            <button id="generateBtn" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200 shadow-sm">
+                Generate Link
+            </button>
+            
+            <div id="result-container" class="hidden">
+                <label for="generatedUrl" class="block text-sm font-medium text-slate-700 mb-1">Generated URL</label>
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="generatedUrl" readonly class="flex-grow w-full px-4 py-3 bg-slate-100 border border-slate-300 rounded-lg text-slate-700 cursor-text">
+                    <button id="copyBtn" class="px-4 py-3 bg-slate-200 text-slate-700 font-semibold rounded-lg hover:bg-slate-300 transition-colors duration-200">
+                        Copy
+                    </button>
+                </div>
+                <p id="copy-feedback" class="text-sm text-green-600 mt-2 h-5"></p>
+            </div>
+        </div>
+
+        <!-- New Button Section -->
+        <div class="mt-8 border-t border-slate-200 pt-6 text-center">
+             <a href="https://titanhq.sharepoint.com/sites/SolutionsEngineering/SitePages/Home.aspx" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               class="inline-block bg-gray-100 text-gray-700 font-semibold py-2 px-5 rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-colors duration-200 text-sm">
+                Back to Solutions Engineering Intranet
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const resultContainer = document.getElementById('result-container');
+        const generatedUrlInput = document.getElementById('generatedUrl');
+        const copyFeedback = document.getElementById('copy-feedback');
+
+        generateBtn.addEventListener('click', () => {
+            const location = document.getElementById('location').value;
+            const companyTag = document.getElementById('companyTag').value.trim();
+            const fullCompanyName = document.getElementById('fullCompanyName').value.trim();
+            
+            if (!companyTag || !fullCompanyName) {
+                copyFeedback.textContent = 'Please fill out all fields.';
+                copyFeedback.classList.remove('text-green-600');
+                copyFeedback.classList.add('text-red-600');
+                setTimeout(() => copyFeedback.textContent = '', 3000);
+                return;
+            }
+            
+            copyFeedback.classList.remove('text-red-600');
+            copyFeedback.classList.add('text-green-600');
+
+            const base64CompanyName = btoa(unescape(encodeURIComponent(fullCompanyName)));
+            const url = `https://onboarding.${location}.arctitan.titanhq.com/setup?companyTag=${companyTag}&companyName=${base64CompanyName}`;
+
+            generatedUrlInput.value = url;
+            resultContainer.classList.remove('hidden');
+            copyFeedback.textContent = ''; 
+            copyBtn.textContent = 'Copy';
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (!generatedUrlInput.value) return;
+
+            generatedUrlInput.select();
+            generatedUrlInput.setSelectionRange(0, 99999); 
+
+            try {
+                document.execCommand('copy');
+                copyFeedback.textContent = 'Copied to clipboard!';
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyFeedback.textContent = '';
+                    copyBtn.textContent = 'Copy';
+                }, 2500);
+
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+                copyFeedback.textContent = 'Failed to copy. Please copy manually.';
+            }
+        });
+    </script>
+</body>
+</html>
